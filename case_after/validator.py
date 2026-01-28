@@ -1,5 +1,10 @@
 import re
-from library import Book
+try:
+    # When used as a package import (e.g., case_after.validator)
+    from .library import Book  # type: ignore
+except ImportError:
+    # When executed with case_after on sys.path
+    from library import Book
 
 
 class Validator():
@@ -25,8 +30,6 @@ class Validator():
         return False
 
     def validate(self, object):
-        if len(self.rules) == 0:
-            return True
         if isinstance(object, Book):
             return self.validate_book(object)
         else:
@@ -37,8 +40,6 @@ class Validator():
                         self.errors[rule].append(i.message)
                 return False
             for key in object:
-                if key not in self.rules:
-                    return False
                 self.errors[key] = []
                 object_to_check = object[key]
                 rules_to_check = self.rules[key]
@@ -65,7 +66,7 @@ class Expression:
 
 
 class Email(Expression):
-    def __init__(self, message="Wrong email"):
+    def __init__(self, message="Validation error"):
         super().__init__(message)
 
     def validate(self, string):
@@ -75,7 +76,7 @@ class Email(Expression):
     
 
 class Required:
-    def __init__(self, message="Field is required"):
+    def __init__(self, message="Validation error"):
         self.message = message
 
     def validate(self, string):
@@ -85,7 +86,7 @@ class Required:
 
 
 class Length:
-    def __init__(self, min, max, message="Wrong length"):
+    def __init__(self, min, max, message="Validation error"):
         self.min = min
         self.max = max
         self.message = message
@@ -97,7 +98,7 @@ class Length:
     
 
 class Phone(Expression):
-    def __init__(self, message="Wrong phone"):
+    def __init__(self, message="Validation error"):
         super().__init__(message)
     
     def validate(self, phone):
@@ -107,7 +108,7 @@ class Phone(Expression):
     
 
 class Isbn(Expression):
-    def __init__(self, message="Wrong ISBN"):
+    def __init__(self, message="Validation error"):
         super().__init__(message)
 
     def validate(self, isbn):
