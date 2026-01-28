@@ -1,0 +1,21 @@
+STATUS: PASS
+Low-border behaviors: PASS
+Unittests: PASS (run=10, failures=0, errors=0)
+Coverage validator.py: PASS (100%)
+
+[unittest output]
+test_isbn_false_branch (test_validator.TestValidator.test_isbn_false_branch) ... ok
+test_length_false_branch (test_validator.TestValidator.test_length_false_branch) ... ok
+test_required_false_branch_for_blank_and_none (test_validator.TestValidator.test_required_false_branch_for_blank_and_none) ... ok
+test_validate (test_validator.TestValidator.test_validate) ... ok
+test_validate_book_with_no_rules (test_validator.TestValidator.test_validate_book_with_no_rules) ... ok
+test_validate_complex_data (test_validator.TestValidator.test_validate_complex_data) ... ok
+test_validate_data_empty (test_validator.TestValidator.test_validate_data_empty) ... ok
+test_validate_email_invalid (test_validator.TestValidator.test_validate_email_invalid) ... ok
+test_validate_email_success (test_validator.TestValidator.test_validate_email_success) ... ok
+test_validate_phone_isbn (test_validator.TestValidator.test_validate_phone_isbn) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.005s
+
+OK
