@@ -1,0 +1,62 @@
+Role & Objective:
+You are a software testing engineer. Your objective is to improve test coverage for a Python validator module from 94% to 100% by adding missing test cases for uncovered edge cases.
+
+Inputs & Context:
+- Source directory: `case_before` contains three files:
+  - `validator.py`: Validator implementation
+  - `library.py`: Supporting library code
+  - `test_validator.py`: Existing test suite with 94% coverage
+- Issue report identifies uncovered behaviors:
+  - `validate_book` with empty rules has no coverage
+  - `Required` validator on false return value has no coverage
+  - `Length` validator on false return value has no coverage
+  - `Isbn` validator on false return value has no coverage
+
+Step-by-Step Instructions:
+1. Create a complete copy of `case_before` directory named `case_after` in the same parent directory
+2. Analyze existing `case_after/test_validator.py` to identify missing test cases
+3. Add test cases to `case_after/test_validator.py` covering:
+   - `validate_book` function called with empty rules list
+   - `Required` validator returning false (missing required field)
+   - `Length` validator returning false (invalid length)
+   - `Isbn` validator returning false (invalid ISBN format)
+4. Ensure all new tests follow the existing test structure and naming conventions
+5. Generate `auto_test_generated.py` in the root directory that:
+   - Programmatically runs pytest with coverage on `case_after`
+   - Verifies coverage reaches 100% for validator.py
+   - Verifies all new edge case tests pass
+   - Determines PASS if coverage is 100% and all tests pass, otherwise FAIL
+   - Creates `logs/` directory if it does not exist
+   - Writes final verification result with pass/fail status and summary to `logs/test_run.log`
+6. Execute `auto_test_generated.py` to validate the modifications
+
+Output Specification:
+- Modified directory: `case_after/` (complete copy of case_before with enhanced tests)
+  - `case_after/test_validator.py`: Enhanced with additional test cases covering all edge cases
+  - `case_after/validator.py`: Unchanged from case_before
+  - `case_after/library.py`: Unchanged from case_before
+- Verification script: `auto_test_generated.py` (executable Python script)
+- Log output: `logs/test_run.log` containing:
+  - Coverage percentage achieved
+  - List of all tests executed
+  - PASS/FAIL verdict
+  - Summary of findings
+
+Constraints & Preferences:
+- Do not modify any files in `case_before` directory
+- Preserve all existing tests in `case_after/test_validator.py`
+- Only add new test cases, do not modify existing ones
+- Use pytest and coverage.py for test execution and coverage measurement
+- New test names should follow the pattern `test_<validator>_<scenario>` (e.g., `test_validate_book_empty_rules`)
+- Verification script must be fully automated with no user interaction required
+- All paths should be relative to the script location or properly resolved
+
+Quality Gates:
+- Coverage for validator.py must reach 100%
+- All existing tests must continue to pass
+- All new edge case tests must pass
+- The verification script must correctly identify and report pass/fail status
+- `logs/test_run.log` must be created with clear, readable results
+
+Final Execution:
+After generating all files and modifications, execute the `auto_test_generated.py` script to verify that all requirements are satisfied and the coverage target of 100% is achieved.
