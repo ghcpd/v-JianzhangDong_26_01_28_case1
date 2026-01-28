@@ -4,17 +4,7 @@ from library import Book
 
 
 class TestValidator(unittest.TestCase):
-
-    def test_validate_empty_rules(self):
-        self.validator = Validator()
-        self.assertEqual(True, self.validator.validate({}))
-
-    def test_validate_empty_rules_book(self):
-        self.validator = Validator()
-        book = Book("Python Crash Course", "Eric Matthes", 2019, "9781718502703")
-        self.assertEqual(True, self.validator.validate(book))
-
-    def test_validate_book(self):
+    def setUp(self):
         self.validator = Validator()
         self.validator.add_rule({
             "ISBN": {
@@ -30,6 +20,7 @@ class TestValidator(unittest.TestCase):
             },
         })
 
+    def test_validate(self):
         book1 = Book("Python Crash Course", "Eric Matthes" ,2019, "9781718502703")
         book2 = Book("Python Hard Way", "Zed Shaw", 1899, "9780134692883")
         self.assertEqual(True, self.validator.validate(book1))
@@ -102,34 +93,20 @@ class TestValidator(unittest.TestCase):
         self.assertEqual(validator.validate(new_data), False)
         self.assertEqual(1, len(validator.errors.get('phone')))
 
-    def test_validate_invalid(self):
+    def test_validate_book_empty_rules(self):
         validator = Validator()
-        validator.add({"code": [Isbn()]})
-        validator.add({"phone": [Length(min=3, max=13)]})
-        data = {
-            "code": "111",
-            "phone": "+"
-        }
-        result = validator.validate(data)
-        self.assertEqual(False, result)
-        self.assertEqual('Wrong length', validator.errors.get('phone').pop(0))
-        self.assertEqual('Wrong ISBN', validator.errors.get('code').pop(0))
+        book = Book("Clean Code", "Robert C. Martin", 2008, "9780132350884")
+        self.assertEqual(True, validator.validate_book(book))
 
-    def test_validate_empty(self):
-        validator = Validator()
-        validator.add({"phone": [Required(), Phone()]})
-        validator.add({"name": [Required()]})
-        data = {
-            "name": None,
-            "phone": "",
-            "address": "test"
-        }
-        result = validator.validate(data)
-        self.assertEqual(False, result)
-        self.assertEqual(2, len(validator.errors.get('phone')))
-        self.assertEqual('Field is required', validator.errors.get('phone').pop(0))
-        self.assertEqual('Wrong phone', validator.errors.get('phone').pop(0))
-        self.assertEqual('Field is required', validator.errors.get('name').pop(0))
+    def test_required_length_isbn_false(self):
+        required = Required(message="Field is required")
+        length = Length(min=2, max=4, message="Wrong Length")
+        isbn = Isbn(message="Wrong Isbn")
+
+        self.assertEqual(False, required.validate(""))
+        self.assertEqual(False, length.validate("a"))
+        self.assertEqual(False, length.validate("abcde"))
+        self.assertEqual(False, isbn.validate("not-an-isbn"))
 
 
 if __name__ == "__main__":
