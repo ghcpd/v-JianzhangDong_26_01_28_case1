@@ -4,17 +4,7 @@ from library import Book
 
 
 class TestValidator(unittest.TestCase):
-
-    def test_validate_empty_rules(self):
-        self.validator = Validator()
-        self.assertEqual(True, self.validator.validate({}))
-
-    def test_validate_empty_rules_book(self):
-        self.validator = Validator()
-        book = Book("Python Crash Course", "Eric Matthes", 2019, "9781718502703")
-        self.assertEqual(True, self.validator.validate(book))
-
-    def test_validate_book(self):
+    def setUp(self):
         self.validator = Validator()
         self.validator.add_rule({
             "ISBN": {
@@ -30,6 +20,7 @@ class TestValidator(unittest.TestCase):
             },
         })
 
+    def test_validate(self):
         book1 = Book("Python Crash Course", "Eric Matthes" ,2019, "9781718502703")
         book2 = Book("Python Hard Way", "Zed Shaw", 1899, "9780134692883")
         self.assertEqual(True, self.validator.validate(book1))
@@ -102,34 +93,41 @@ class TestValidator(unittest.TestCase):
         self.assertEqual(validator.validate(new_data), False)
         self.assertEqual(1, len(validator.errors.get('phone')))
 
-    def test_validate_invalid(self):
+    def test_validate_book_with_no_rules(self):
+        """Ensure validate_book short-circuits to True when no rules are provided."""
         validator = Validator()
-        validator.add({"code": [Isbn()]})
-        validator.add({"phone": [Length(min=3, max=13)]})
-        data = {
-            "code": "111",
-            "phone": "+"
-        }
-        result = validator.validate(data)
-        self.assertEqual(False, result)
-        self.assertEqual('Wrong length', validator.errors.get('phone').pop(0))
-        self.assertEqual('Wrong ISBN', validator.errors.get('code').pop(0))
+        book = Book("Any Title", "Anon", 2020, "not_checked")
+        self.assertTrue(validator.validate(book))
 
-    def test_validate_empty(self):
+    def test_required_validator_false_values(self):
         validator = Validator()
-        validator.add({"phone": [Required(), Phone()]})
-        validator.add({"name": [Required()]})
-        data = {
-            "name": None,
-            "phone": "",
-            "address": "test"
-        }
+        validator.add({'email': [Required(message="Field is required"), Email(message="Enter a valid email")]})
+        data = {"email": ""}
         result = validator.validate(data)
-        self.assertEqual(False, result)
-        self.assertEqual(2, len(validator.errors.get('phone')))
-        self.assertEqual('Field is required', validator.errors.get('phone').pop(0))
-        self.assertEqual('Wrong phone', validator.errors.get('phone').pop(0))
-        self.assertEqual('Field is required', validator.errors.get('name').pop(0))
+        self.assertFalse(result)
+        self.assertEqual(['Field is required', 'Enter a valid email'], validator.errors.get('email'))
+        # Direct call to cover None branch explicitly
+        self.assertFalse(Required().validate(None))
+
+    def test_length_validator_out_of_bounds(self):
+        validator = Validator()
+        validator.add({'name': [Length(min=3, max=5, message="Wrong Length")]})
+        data_short = {"name": "ab"}
+        result_short = validator.validate(data_short)
+        self.assertFalse(result_short)
+        self.assertEqual(['Wrong Length'], validator.errors.get('name'))
+        # Direct call to cover upper bound failure
+        self.assertFalse(Length(min=3, max=5).validate("abcdef"))
+
+    def test_isbn_validator_invalid(self):
+        validator = Validator()
+        validator.add({"isbn": [Isbn(message="Wrong Isbn")]})
+        bad_data = {"isbn": "12345"}
+        result_bad = validator.validate(bad_data)
+        self.assertFalse(result_bad)
+        self.assertEqual(['Wrong Isbn'], validator.errors.get('isbn'))
+        # Direct call to ensure invalid pattern is covered
+        self.assertFalse(Isbn().validate("not-an-isbn"))
 
 
 if __name__ == "__main__":
