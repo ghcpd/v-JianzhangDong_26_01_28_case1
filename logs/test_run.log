@@ -1,0 +1,23 @@
+Tests: PASS
+validator.py statement coverage (AST stmt lines): 100.0% (85/85)
+Required/low-border behaviors covered: YES
+Duration: 0.027s
+
+---- unittest output ----
+test_isbn_false (test_validator.TestValidator.test_isbn_false) ... ok
+test_length_false (test_validator.TestValidator.test_length_false) ... ok
+test_required_false_and_email_false (test_validator.TestValidator.test_required_false_and_email_false) ... ok
+test_validate (test_validator.TestValidator.test_validate) ... ok
+test_validate_book_with_empty_rules (test_validator.TestValidator.test_validate_book_with_empty_rules) ... ok
+test_validate_complex_data (test_validator.TestValidator.test_validate_complex_data) ... ok
+test_validate_data_empty (test_validator.TestValidator.test_validate_data_empty) ... ok
+test_validate_email_invalid (test_validator.TestValidator.test_validate_email_invalid) ... ok
+test_validate_email_success (test_validator.TestValidator.test_validate_email_success) ... ok
+test_validate_phone_isbn (test_validator.TestValidator.test_validate_phone_isbn) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.012s
+
+OK
+
+FINAL RESULT: PASS

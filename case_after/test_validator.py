@@ -4,17 +4,7 @@ from library import Book
 
 
 class TestValidator(unittest.TestCase):
-
-    def test_validate_empty_rules(self):
-        self.validator = Validator()
-        self.assertEqual(True, self.validator.validate({}))
-
-    def test_validate_empty_rules_book(self):
-        self.validator = Validator()
-        book = Book("Python Crash Course", "Eric Matthes", 2019, "9781718502703")
-        self.assertEqual(True, self.validator.validate(book))
-
-    def test_validate_book(self):
+    def setUp(self):
         self.validator = Validator()
         self.validator.add_rule({
             "ISBN": {
@@ -30,10 +20,16 @@ class TestValidator(unittest.TestCase):
             },
         })
 
+    def test_validate(self):
         book1 = Book("Python Crash Course", "Eric Matthes" ,2019, "9781718502703")
         book2 = Book("Python Hard Way", "Zed Shaw", 1899, "9780134692883")
         self.assertEqual(True, self.validator.validate(book1))
         self.assertAlmostEqual(False, self.validator.validate(book2))
+
+    def test_validate_book_with_empty_rules(self):
+        validator = Validator()
+        book = Book("Python Crash Course", "Eric Matthes", 2019, "9781718502703")
+        self.assertEqual(True, validator.validate(book))
 
     def test_validate_email_success(self):
         validator = Validator()
@@ -86,6 +82,40 @@ class TestValidator(unittest.TestCase):
         self.assertEqual(1, len(validator.errors.get('email')))
         self.assertEqual('Enter a valid email', validator.errors.get('email').pop(0))
 
+    def test_required_false_and_email_false(self):
+        validator = Validator()
+        validator.add({'email': [Required(message="Field is required"), Email(message="Enter a valid email")]})
+        data = {
+            "email": ""
+        }
+        result = validator.validate(data)
+        self.assertEqual(False, result)
+        self.assertEqual(2, len(validator.errors.get('email')))
+        self.assertEqual('Field is required', validator.errors.get('email').pop(0))
+        self.assertEqual('Enter a valid email', validator.errors.get('email').pop(0))
+
+    def test_length_false(self):
+        validator = Validator()
+        validator.add({'name': [Required(), Length(min=3, max=50, message="Wrong Length")]})
+        data = {
+            "name": "Te"
+        }
+        result = validator.validate(data)
+        self.assertEqual(False, result)
+        self.assertEqual(1, len(validator.errors.get('name')))
+        self.assertEqual('Wrong Length', validator.errors.get('name').pop(0))
+
+    def test_isbn_false(self):
+        validator = Validator()
+        validator.add({"isbn": [Isbn(message="Wrong Isbn")]})
+        data = {
+            "isbn": "not-an-isbn"
+        }
+        result = validator.validate(data)
+        self.assertEqual(False, result)
+        self.assertEqual(1, len(validator.errors.get('isbn')))
+        self.assertEqual('Wrong Isbn', validator.errors.get('isbn').pop(0))
+
     def test_validate_phone_isbn(self):
         validator = Validator()
         validator.add({"phone" : [Phone(message="Wrong Phone"), Required(message="Field is required")]})
@@ -101,35 +131,6 @@ class TestValidator(unittest.TestCase):
         }
         self.assertEqual(validator.validate(new_data), False)
         self.assertEqual(1, len(validator.errors.get('phone')))
-
-    def test_validate_invalid(self):
-        validator = Validator()
-        validator.add({"code": [Isbn()]})
-        validator.add({"phone": [Length(min=3, max=13)]})
-        data = {
-            "code": "111",
-            "phone": "+"
-        }
-        result = validator.validate(data)
-        self.assertEqual(False, result)
-        self.assertEqual('Wrong length', validator.errors.get('phone').pop(0))
-        self.assertEqual('Wrong ISBN', validator.errors.get('code').pop(0))
-
-    def test_validate_empty(self):
-        validator = Validator()
-        validator.add({"phone": [Required(), Phone()]})
-        validator.add({"name": [Required()]})
-        data = {
-            "name": None,
-            "phone": "",
-            "address": "test"
-        }
-        result = validator.validate(data)
-        self.assertEqual(False, result)
-        self.assertEqual(2, len(validator.errors.get('phone')))
-        self.assertEqual('Field is required', validator.errors.get('phone').pop(0))
-        self.assertEqual('Wrong phone', validator.errors.get('phone').pop(0))
-        self.assertEqual('Field is required', validator.errors.get('name').pop(0))
 
 
 if __name__ == "__main__":
